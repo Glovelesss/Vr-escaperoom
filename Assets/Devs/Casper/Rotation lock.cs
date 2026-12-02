@@ -1,99 +1,186 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 public class VRPhysicalKeyLock : MonoBehaviour
 {
-    [Header("Key & Lock References")]
     public XRGrabInteractable keyInteractable;
+    public Rigidbody keyRigidbody;
     public Transform keyPivot;
+    public Transform keyObjectToSnap;
+    public Transform targetSnapPoint;
 
-    [Header("Turn Settings")]
-    [Tooltip("Degrees needed to unlock (e.g., 90 or 180. Use negative for counter-clockwise).")]
     public float targetAngle = 90f;
-    public float unlockTolerance = 5f;
+    public float unlockTolerance = 3f;
     public bool springBackOnRelease = true;
     public float springReturnSpeed = 180f;
+    public bool parentToTargetOnSnap = true;
 
-    [Header("Events")]
     public UnityEvent onUnlocked;
 
     private Transform _grabbingHand;
-    private Vector3 _lastProjectedHandUp;
+    private Vector3 _lastHandUp;
     private float _currentAngle;
     private bool _isUnlocked;
+    private Transform _lockedObject;
+    private Transform _lockedDestination;
+
+    private void Awake()
+    {
+        if (keyRigidbody == null && keyInteractable != null)
+        {
+            keyRigidbody = keyInteractable.GetComponent<Rigidbody>();
+        }
+    }
 
     private void OnEnable()
     {
-        if (keyInteractable != null)
+        if (keyInteractable == null)
         {
-            keyInteractable.selectEntered.AddListener(OnKeyGrabbed);
-            keyInteractable.selectExited.AddListener(OnKeyReleased);
+            return;
         }
+
+        keyInteractable.selectEntered.AddListener(HandleGrab);
+        keyInteractable.selectExited.AddListener(HandleRelease);
     }
 
     private void OnDisable()
     {
-        if (keyInteractable != null)
-        {
-            keyInteractable.selectEntered.RemoveListener(OnKeyGrabbed);
-            keyInteractable.selectExited.RemoveListener(OnKeyReleased);
-        }
+        if (keyInteractable == null) return;
+        keyInteractable.selectEntered.RemoveListener(HandleGrab);
+        keyInteractable.selectExited.RemoveListener(HandleRelease);
     }
 
-    private void OnKeyGrabbed(SelectEnterEventArgs args)
+    private void HandleGrab(SelectEnterEventArgs args)
     {
         if (_isUnlocked) return;
 
-        // Lock position/rotation tracking so the player twists the key in-place
-        keyInteractable.trackPosition = false;
-        keyInteractable.trackRotation = false;
+        keyInteractable.trackPosition = true;
+        keyInteractable.trackRotation = true;
 
         _grabbingHand = args.interactorObject.transform;
-        _lastProjectedHandUp = Vector3.ProjectOnPlane(_grabbingHand.up, transform.forward).normalized;
+        _lastHandUp = GetProjectedHandUp(_grabbingHand);
+
     }
 
-    private void OnKeyReleased(SelectExitEventArgs args)
+    private void HandleRelease(SelectExitEventArgs args)
     {
         _grabbingHand = null;
     }
 
     private void Update()
     {
-        if (keyPivot == null) return;
+        if (_isUnlocked || keyPivot == null) return;
 
-        if (_grabbingHand != null && !_isUnlocked)
+        if (_grabbingHand != null)
         {
-            Vector3 currentProjectedUp = Vector3.ProjectOnPlane(_grabbingHand.up, transform.forward).normalized;
-
-            if (currentProjectedUp.sqrMagnitude > 0.001f && _lastProjectedHandUp.sqrMagnitude > 0.001f)
-            {
-                float deltaAngle = Vector3.SignedAngle(_lastProjectedHandUp, currentProjectedUp, transform.forward);
-                _currentAngle += deltaAngle;
-
-                // Clamp between 0 and targetAngle (supports both positive and negative target angles)
-                float minAngle = Mathf.Min(0f, targetAngle);
-                float maxAngle = Mathf.Max(0f, targetAngle);
-                _currentAngle = Mathf.Clamp(_currentAngle, minAngle, maxAngle);
-
-                _lastProjectedHandUp = currentProjectedUp;
-            }
-
-            if (Mathf.Abs(_currentAngle - targetAngle) <= unlockTolerance)
-            {
-                _currentAngle = targetAngle;
-                _isUnlocked = true;
-                onUnlocked?.Invoke();
-            }
+            UpdateTwistAngle();
         }
-        else if (!_isUnlocked && springBackOnRelease && Mathf.Abs(_currentAngle) > 0.01f)
+        else if (springBackOnRelease && Mathf.Abs(_currentAngle) > 0.01f)
         {
-            // Gently return key to 0 degrees if released before fully turned
             _currentAngle = Mathf.MoveTowards(_currentAngle, 0f, springReturnSpeed * Time.deltaTime);
+            keyPivot.localRotation = Quaternion.Euler(0f, 0f, _currentAngle);
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (_isUnlocked && _lockedObject != null && _lockedDestination != null)
+        {
+            _lockedObject.SetPositionAndRotation(_lockedDestination.position, _lockedDestination.rotation);
+        }
+    }
+
+    private void UpdateTwistAngle()
+    {
+        Vector3 currentHandUp = GetProjectedHandUp(_grabbingHand);
+
+        if (currentHandUp.sqrMagnitude > 0.001f && _lastHandUp.sqrMagnitude > 0.001f)
+        {
+            float delta = Vector3.SignedAngle(_lastHandUp, currentHandUp, transform.forward);
+            float minLimit = Mathf.Min(0f, targetAngle) - Mathf.Abs(unlockTolerance);
+            float maxLimit = Mathf.Max(0f, targetAngle) + Mathf.Abs(unlockTolerance);
+
+            _currentAngle = Mathf.Clamp(_currentAngle + delta, minLimit, maxLimit);
+            _lastHandUp = currentHandUp;
         }
 
-        // Apply rotation strictly around the keyhole's local Z-axis
         keyPivot.localRotation = Quaternion.Euler(0f, 0f, _currentAngle);
+       
+
+        if (Mathf.Abs(_currentAngle - targetAngle) <= Mathf.Abs(unlockTolerance))
+        {
+            SnapKeyIntoLock();
+        }
+    }
+
+    private void SnapKeyIntoLock()
+    {
+        _isUnlocked = true;
+        _grabbingHand = null;
+        _currentAngle = targetAngle;
+
+        keyPivot.localRotation = Quaternion.Euler(0f, 0f, targetAngle);
+
+        Transform snapDestination = targetSnapPoint != null ? targetSnapPoint : transform;
+        Transform objectToMove = keyObjectToSnap != null
+            ? keyObjectToSnap
+            : (keyInteractable != null ? keyInteractable.transform : null);
+
+        if (keyInteractable != null)
+        {
+            if (keyInteractable.interactionManager != null)
+            {
+                var interactors = new List<IXRSelectInteractor>(keyInteractable.interactorsSelecting);
+                foreach (var interactor in interactors)
+                {
+                    keyInteractable.interactionManager.SelectExit(interactor, keyInteractable);
+                }
+            }
+
+            keyInteractable.enabled = false;
+        }
+
+        if (objectToMove != null)
+        {
+            Rigidbody targetBody = keyRigidbody != null
+                ? keyRigidbody
+                : objectToMove.GetComponentInChildren<Rigidbody>();
+
+            if (targetBody != null)
+            {
+                if (!targetBody.isKinematic)
+                {
+                    targetBody.linearVelocity = Vector3.zero;
+                    targetBody.angularVelocity = Vector3.zero;
+                }
+                targetBody.isKinematic = true;
+             
+            }
+
+            if (parentToTargetOnSnap)
+            {
+                objectToMove.SetParent(snapDestination, worldPositionStays: false);
+                objectToMove.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            }
+            else
+            {
+                objectToMove.SetPositionAndRotation(snapDestination.position, snapDestination.rotation);
+            }
+
+            _lockedObject = objectToMove;
+            _lockedDestination = snapDestination;
+
+        }
+
+        onUnlocked?.Invoke();
+    }
+
+    private Vector3 GetProjectedHandUp(Transform hand)
+    {
+        return Vector3.ProjectOnPlane(hand.up, transform.forward).normalized;
     }
 }
