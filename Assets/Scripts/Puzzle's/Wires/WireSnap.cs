@@ -6,10 +6,6 @@ public class WireSnap : MonoBehaviour
     [SerializeField] private GameObject end;
 
     [SerializeField] private float snapDistance = 0.5f;
-    void Start()
-    {
-        
-    }
     void Update()
     {
         if (middle != null && end != null)
