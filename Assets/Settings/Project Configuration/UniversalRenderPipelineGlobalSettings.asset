@@ -71,6 +71,7 @@ MonoBehaviour:
       - rid: 1795473016047009800
       - rid: 1795473016047009801
       - rid: 1795473016047009802
+      - rid: 8275732705421295617
     m_RuntimeSettings:
       m_List: []
   m_AssetVersion: 11
@@ -482,3 +483,7 @@ MonoBehaviour:
         m_version: 0
         m_EnableCompilationCaching: 1
         m_EnableValidityChecks: 1
+    - rid: 8275732705421295617
+      type: {class: AlphaUpscaler/RuntimeResources, ns: UnityEngine.Rendering, asm: Unity.RenderPipelines.Core.Runtime}
+      data:
+        m_AlphaUpscaleCS: {fileID: 7200000, guid: f10c23179af641eea368ee165b2e97cf, type: 3}
