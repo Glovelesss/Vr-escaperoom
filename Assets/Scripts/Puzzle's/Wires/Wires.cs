@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+
 public class Wires : MonoBehaviour
 {
     LineRenderer lineRenderer;
@@ -9,7 +10,6 @@ public class Wires : MonoBehaviour
     {
         lineRenderer = GetComponent<LineRenderer>();
     }
-
     
     void Update()
     {
