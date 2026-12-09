@@ -3,8 +3,8 @@ using UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning;
 
 public class SettingsButton: MonoBehaviour
 {
-    public SnapTurnProvider snap;
-    public ContinuousTurnProvider smooth;
+    [SerializeField] private SnapTurnProvider snap;
+    [SerializeField] private ContinuousTurnProvider smooth;
 
     public void Toggle()
     {
