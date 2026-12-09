@@ -5,7 +5,7 @@ using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
-public class VRPhysicalKeyLock : MonoBehaviour
+public class RotationLock : MonoBehaviour
 {
     public XRGrabInteractable keyInteractable;
     public Rigidbody keyRigidbody;
@@ -27,6 +27,8 @@ public class VRPhysicalKeyLock : MonoBehaviour
     private bool _isUnlocked;
     private Transform _lockedObject;
     private Transform _lockedDestination;
+
+    public bool LockPuzzleCompleted = false;
 
     private void Awake()
     {
@@ -177,6 +179,8 @@ public class VRPhysicalKeyLock : MonoBehaviour
         }
 
         onUnlocked?.Invoke();
+        Debug.Log("Puzzle completed.");
+        LockPuzzleCompleted = true;
     }
 
     private Vector3 GetProjectedHandUp(Transform hand)
