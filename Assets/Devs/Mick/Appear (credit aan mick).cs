@@ -1,68 +1,43 @@
-using System.Collections;
 using UnityEngine;
 
 public class Appear : MonoBehaviour
 {
     //---DissolveVars---//
     [SerializeField] private float dissolveDuration = 2f;
+    [SerializeField] private bool startDissolved = true;
+
+    private static readonly int DissolveId = Shader.PropertyToID("_DissolveStrength");
 
     private Material dissolveMaterial;
-    private Coroutine currentRoutine;
-    private bool lastUVLightState;
+    private float strength;          
+    private bool litThisFrame;
+    public bool IsRevealed => strength <= 0.01f;  
 
     //---Unity Methods---//
-    void Awake()
+    private void Awake()
     {
         dissolveMaterial = GetComponent<Renderer>().material;
+        strength = startDissolved ? 1f : 0f;
+        dissolveMaterial.SetFloat(DissolveId, strength);
     }
 
-    private void Update()
+    private void OnDestroy()
     {
-        if (UVLight.Instance == null) return;
-
-        bool isUVActive = UVLight.Instance.isUVLightOn;
-
-        if (isUVActive != lastUVLightState)
-        {
-            if (currentRoutine != null)
-            {
-                StopCoroutine(currentRoutine);
-            }
-
-            currentRoutine = StartCoroutine(
-                isUVActive ? ReAppear() : Disappear()
-            );
-
-            lastUVLightState = isUVActive;
-        }
+        if (dissolveMaterial != null) Destroy(dissolveMaterial);
     }
 
-    //---Appear / Disappear---//
-    private IEnumerator Disappear()
-    {
-        float elapsed = 0f;
+    public void Illuminate() => litThisFrame = true;
 
-        while (elapsed < dissolveDuration)
+    private void LateUpdate()
+    {
+        float target = litThisFrame ? 0f : 1f;
+
+        if (!Mathf.Approximately(strength, target))
         {
-            elapsed += Time.deltaTime;
-            dissolveMaterial.SetFloat("_DissolveStrength", Mathf.Clamp01(elapsed / dissolveDuration));
-            yield return null;
+            strength = Mathf.MoveTowards(strength, target, Time.deltaTime / Mathf.Max(0.01f, dissolveDuration));
+            dissolveMaterial.SetFloat(DissolveId, strength);
         }
 
-        dissolveMaterial.SetFloat("_DissolveStrength", 1f);
-    }
-
-    private IEnumerator ReAppear()
-    {
-        float elapsed = dissolveDuration;
-
-        while (elapsed > 0f)
-        {
-            elapsed -= Time.deltaTime;
-            dissolveMaterial.SetFloat("_DissolveStrength", Mathf.Clamp01(elapsed / dissolveDuration));
-            yield return null;
-        }
-
-        dissolveMaterial.SetFloat("_DissolveStrength", 0f);
+        litThisFrame = false;
     }
 }
