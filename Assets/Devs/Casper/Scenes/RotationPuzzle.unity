@@ -1211,6 +1211,7 @@ MonoBehaviour:
   onUnlocked:
     m_PersistentCalls:
       m_Calls: []
+  LockPuzzleCompleted: 0
 --- !u!1 &671356775
 GameObject:
   m_ObjectHideFlags: 0
