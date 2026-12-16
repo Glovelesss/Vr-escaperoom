@@ -6,6 +6,7 @@ TagManager:
   tags:
   - Anchor
   - ArmTool
+  - KeypadButton
   layers:
   - Default
   - TransparentFX
