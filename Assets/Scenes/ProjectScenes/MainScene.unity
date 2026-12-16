@@ -750,7 +750,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 18956303adc7cac418e108fe5516cf3c, type: 2}
     - target: {fileID: -8679921383154817045, guid: db65d75d8d5af0842a3cf8a8e8366732, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.5356464
+      value: -1.804
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: db65d75d8d5af0842a3cf8a8e8366732, type: 3}
       propertyPath: m_LocalPosition.y
@@ -758,7 +758,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: db65d75d8d5af0842a3cf8a8e8366732, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.4134427
+      value: -4.583
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: db65d75d8d5af0842a3cf8a8e8366732, type: 3}
       propertyPath: m_LocalRotation.w
@@ -3082,15 +3082,15 @@ PrefabInstance:
       objectReference: {fileID: 1229857268}
     - target: {fileID: 6753667323920319960, guid: 7d410c7d5586dc06c953b4a6bfa05afa, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.416
+      value: -1.218
       objectReference: {fileID: 0}
     - target: {fileID: 6753667323920319960, guid: 7d410c7d5586dc06c953b4a6bfa05afa, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.946
+      value: 0.473
       objectReference: {fileID: 0}
     - target: {fileID: 6753667323920319960, guid: 7d410c7d5586dc06c953b4a6bfa05afa, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -2.14
+      value: -5.587
       objectReference: {fileID: 0}
     - target: {fileID: 6753667323920319960, guid: 7d410c7d5586dc06c953b4a6bfa05afa, type: 3}
       propertyPath: m_LocalRotation.w
@@ -3124,6 +3124,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: pencil
       objectReference: {fileID: 0}
+    - target: {fileID: 7641049158737771300, guid: 7d410c7d5586dc06c953b4a6bfa05afa, type: 3}
+      propertyPath: m_InteractionManager
+      value: 
+      objectReference: {fileID: 810993851}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
