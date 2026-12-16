@@ -4688,8 +4688,8 @@ MonoBehaviour:
         m_Action: Trigger
         m_Flags: 0
       - m_Name: 
-        m_Id: 1eb1dd52-1498-4ab0-827a-d5d5f031b7e2
-        m_Path: 
+        m_Id: dd4d75d1-64b6-4162-a136-329a003480a9
+        m_Path: <XRController>/{PrimaryTrigger}
         m_Interactions: 
         m_Processors: 
         m_Groups: 
